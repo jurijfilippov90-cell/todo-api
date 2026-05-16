@@ -17,10 +17,12 @@ def index():
     return "Server läuft"
 
 
+
 # Liefert alle Einträge einer bestimmten Todo-Liste zurück
 @app.route('/todo-list/<list_id>', methods=['GET'])
 def get_list_entries(list_id):
     return jsonify([entry for entry in todo_entries if entry['list_id'] == list_id]), 200
+
 
 
 # Erstellt eine neue Todo-Liste
@@ -43,6 +45,28 @@ def create_todo_list():
 
     # Neue Liste zurückgeben
     return jsonify(new_list), 201
+
+
+
+# Löscht eine komplette Todo-Liste mit allen Einträgen
+@app.route('/todo-list/<list_id>', methods=['DELETE'])
+def delete_todo_list(list_id):
+    # Passende Todo-Liste suchen
+    todo_list = next((liste for liste in todo_lists if liste["id"] == list_id), None)
+
+    # Wenn keine Liste gefunden wurde: Fehler zurückgeben
+    if todo_list is None:
+        return jsonify({"message": "Fehlerhafte ID"}), 404
+
+    # Todo-Liste löschen
+    todo_lists.remove(todo_list)
+
+    # Alle Einträge dieser Liste löschen
+    todo_entries[:] = [entry for entry in todo_entries if entry["list_id"] != list_id]
+
+    # Erfolgsmeldung zurückgeben
+    return jsonify({"message": "Todo-Liste gelöscht"}), 204
+
 
 
 # Flask-Server starten
