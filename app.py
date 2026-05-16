@@ -69,6 +69,46 @@ def delete_todo_list(list_id):
 
 
 
+
+# Fügt einen neuen Eintrag zu einer bestehenden Todo-Liste hinzu
+@app.route('/todo-list/<list_id>', methods=['POST'])
+def create_todo_entry(list_id):
+    # Passende Todo-Liste suchen
+    todo_list = next((liste for liste in todo_lists if liste["id"] == list_id), None)
+
+    # Wenn keine Liste gefunden wurde: Fehler zurückgeben
+    if todo_list is None:
+        return jsonify({"message": "Fehlerhafte ID"}), 404
+
+    # JSON-Daten aus dem Request lesen
+    data = request.get_json()
+
+    # Prüft, ob JSON-Daten vorhanden sind und ein Name übergeben wurde
+    if not data or 'name' not in data:
+        return jsonify({"message": "Fehlerhafte Daten"}), 406
+
+    # Neuen Todo-Eintrag mit UUID erstellen
+    new_entry = {
+        "id": str(uuid.uuid4()),
+        "name": data["name"],
+        "description": data.get("description", ""),
+        "list_id": list_id
+    }
+
+    # Neuen Eintrag im Speicher ablegen
+    todo_entries.append(new_entry)
+
+    # Neuen Eintrag zurückgeben
+    return jsonify(new_entry), 201
+
+
+
+
+
+
+
+
+
 # Flask-Server starten
 if __name__ == '__main__':
     app.run(debug=True)
