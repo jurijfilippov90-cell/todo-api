@@ -18,10 +18,12 @@ def index():
 
 
 
+
 # Liefert alle Einträge einer bestimmten Todo-Liste zurück
 @app.route('/todo-list/<list_id>', methods=['GET'])
 def get_list_entries(list_id):
     return jsonify([entry for entry in todo_entries if entry['list_id'] == list_id]), 200
+
 
 
 
@@ -45,6 +47,7 @@ def create_todo_list():
 
     # Neue Liste zurückgeben
     return jsonify(new_list), 201
+
 
 
 
@@ -103,6 +106,8 @@ def create_todo_entry(list_id):
 
 
 
+
+
 # Aktualisiert einen bestehenden Todo-Eintrag
 @app.route('/entry/<entry_id>', methods=['PATCH'])
 def update_todo_entry(entry_id):
@@ -130,6 +135,25 @@ def update_todo_entry(entry_id):
     # Aktualisierten Eintrag zurückgeben
     return jsonify(entry), 200
 
+
+
+
+
+# Löscht einen einzelnen Todo-Eintrag
+@app.route('/entry/<entry_id>', methods=['DELETE'])
+def delete_todo_entry(entry_id):
+    # Passenden Eintrag suchen
+    entry = next((eintrag for eintrag in todo_entries if eintrag["id"] == entry_id), None)
+
+    # Wenn kein Eintrag gefunden wurde: Fehler zurückgeben
+    if entry is None:
+        return jsonify({"message": "Fehlerhafte ID"}), 404
+
+    # Eintrag aus dem Speicher löschen
+    todo_entries.remove(entry)
+
+    # Erfolgsmeldung zurückgeben
+    return jsonify({"message": "Todo-Eintrag gelöscht"}), 204
 
 
 
