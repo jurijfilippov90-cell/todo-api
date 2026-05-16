@@ -103,6 +103,32 @@ def create_todo_entry(list_id):
 
 
 
+# Aktualisiert einen bestehenden Todo-Eintrag
+@app.route('/entry/<entry_id>', methods=['PATCH'])
+def update_todo_entry(entry_id):
+    # Passenden Eintrag suchen
+    entry = next((eintrag for eintrag in todo_entries if eintrag["id"] == entry_id), None)
+
+    # Wenn kein Eintrag gefunden wurde: Fehler zurückgeben
+    if entry is None:
+        return jsonify({"message": "Fehlerhafte ID"}), 404
+
+    # JSON-Daten aus dem Request lesen
+    data = request.get_json()
+
+    # Prüft, ob JSON-Daten vorhanden sind
+    if not data:
+        return jsonify({"message": "Fehlerhafte Daten"}), 406
+
+    # Nur vorhandene Felder aktualisieren
+    if "name" in data:
+        entry["name"] = data["name"]
+
+    if "description" in data:
+        entry["description"] = data["description"]
+
+    # Aktualisierten Eintrag zurückgeben
+    return jsonify(entry), 200
 
 
 
